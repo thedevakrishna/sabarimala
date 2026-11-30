@@ -5,7 +5,7 @@ import requests
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 URL = "https://sabarimalaonline.org/"
-KEYWORDS = ["february", "kumbham", "feb 2027", "february 2027"]
+KEYWORDS = ["January", "february", "kumbham", "feb 2027", "february 2027"]
 EXPECTED_PORTAL_MARKERS = ["sabarimala", "virtual-q"]
 CHALLENGE_INDICATORS = [
     "access denied",
