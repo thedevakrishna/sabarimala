@@ -1,10 +1,6 @@
 import os
 import requests
-import urllib3
-from bs4 import BeautifulSoup
-
-# Suppress SSL warnings common with Indian government/board portals
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+from playwright.sync_api import sync_playwright
 
 URL = "https://sabarimalaonline.org/"
 KEYWORDS = ["february", "kumbham", "feb 2027", "february 2027"]
@@ -23,17 +19,21 @@ def send_telegram_alert(message: str) -> None:
 
 
 def check_portal() -> None:
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+            ),
+            ignore_https_errors=True,
         )
-    }
-    response = requests.get(URL, headers=headers, timeout=20, verify=False)
-    response.raise_for_status()
+        page = context.new_page()
+        page.goto(URL, wait_until="networkidle", timeout=45000)
+        page.wait_for_timeout(3000)  # Let any JS banners/marquees render
 
-    soup = BeautifulSoup(response.text, "html.parser")
-    page_text = " ".join(soup.stripped_strings).lower()
+        page_text = page.inner_text("body").lower()
+        browser.close()
 
     matched = [kw for kw in KEYWORDS if kw in page_text]
     if matched:
@@ -44,7 +44,7 @@ def check_portal() -> None:
         )
         print(f"Alert sent. Matched: {matched}")
     else:
-        print("No February/Kumbham booking update yet.")
+        print("Page loaded successfully. No February/Kumbham booking update yet.")
 
 
 if __name__ == "__main__":
