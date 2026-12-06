@@ -1,3 +1,3 @@
 {
-  "block_reason": "HTTP status 405 returned by server/WAF."
+  "block_reason": "Challenge/block indicators detected: captcha."
 }
